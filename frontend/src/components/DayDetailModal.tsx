@@ -107,6 +107,10 @@ export default function DayDetailModal({
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [cancelLoading, setCancelLoading] = useState(false);
 
+  // State สำหรับเช็กชื่อมาช่วยงาน (เฉพาะอาจารย์)
+  const [attendanceOverrides, setAttendanceOverrides] = useState<Record<number, boolean>>({});
+  const [pendingAttendanceIds, setPendingAttendanceIds] = useState<Record<number, boolean>>({});
+
   const isActionLoading = regLoading || cancelLoading;
 
   const handleBackdropClick = (e: React.MouseEvent) => {
@@ -169,10 +173,11 @@ export default function DayDetailModal({
           s.registrations.forEach((r, i) => {
             const facultyLabel = isDitMajor(r.faculty) ? `สาขา ${r.faculty}` : r.faculty;
             const transferPart = r.transfer_note ? ` [โอนชั่วโมง ${r.transfer_note}]` : '';
+            const attendedPart = r.attended ? ' [เช็กชื่อช่วยงานแล้ว]' : '';
             lines.push(
               `     ${i + 1}. ${r.student_id} - ${r.student_name} (${facultyLabel}${
                 r.phone ? ` • โทร ${r.phone}` : ''
-              })${r.scholarship_name ? ` [ทุน ${r.scholarship_name}]` : ''}${transferPart}`
+              })${r.scholarship_name ? ` [ทุน ${r.scholarship_name}]` : ''}${transferPart}${attendedPart}`
             );
           });
         }
@@ -411,6 +416,53 @@ export default function DayDetailModal({
     }
   };
 
+  const handleToggleAttendance = async (reg: Registration, nextAttended: boolean) => {
+    if (!isTeacherMode || pendingAttendanceIds[reg.id]) return;
+
+    const prevAttended = Object.prototype.hasOwnProperty.call(attendanceOverrides, reg.id)
+      ? attendanceOverrides[reg.id]
+      : Boolean(reg.attended);
+
+    setAttendanceOverrides((prev) => ({ ...prev, [reg.id]: nextAttended }));
+    setPendingAttendanceIds((prev) => ({ ...prev, [reg.id]: true }));
+
+    try {
+      const res = await fetch(`/api/registrations/${reg.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          teacherPin,
+          attended: nextAttended,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAttendanceOverrides((prev) => ({ ...prev, [reg.id]: prevAttended }));
+        showToast(data.error || 'ไม่สามารถบันทึกการเช็กชื่อได้', 'error');
+        return;
+      }
+
+      const savedAttended = Boolean(data.attended);
+      setAttendanceOverrides((prev) => ({ ...prev, [reg.id]: savedAttended }));
+      showToast(
+        savedAttended
+          ? `เช็กชื่อช่วยงาน ${reg.student_name} เรียบร้อยแล้ว`
+          : `ยกเลิกเช็กชื่อ ${reg.student_name} แล้ว`,
+        savedAttended ? 'success' : 'info'
+      );
+      onRefresh();
+    } catch {
+      setAttendanceOverrides((prev) => ({ ...prev, [reg.id]: prevAttended }));
+      showToast('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้', 'error');
+    } finally {
+      setPendingAttendanceIds((prev) => {
+        const next = { ...prev };
+        delete next[reg.id];
+        return next;
+      });
+    }
+  };
+
   const renderParticipantsList = (
     job: JobAnnouncement,
     shift: JobShift,
@@ -427,7 +479,13 @@ export default function DayDetailModal({
 
     return (
       <div className={styles.participantsList}>
-        {shift.registrations.map((reg, index) => (
+        {shift.registrations.map((reg, index) => {
+          const isAttended = Object.prototype.hasOwnProperty.call(attendanceOverrides, reg.id)
+            ? attendanceOverrides[reg.id]
+            : Boolean(reg.attended);
+          const isAttendancePending = Boolean(pendingAttendanceIds[reg.id]);
+
+          return (
           <div key={reg.id} className={styles.participantRow}>
             {isTeacherMode ? (
               <div className={styles.participantInfo}>
@@ -474,22 +532,43 @@ export default function DayDetailModal({
 
             <div className={styles.participantActions}>
               {isTeacherMode && (
-                <button
-                  type="button"
-                  className={styles.withdrawBtn}
-                  onClick={() => {
-                    setCancellingReg({ reg, job, shift });
-                    setActiveShiftInfo(null);
-                    setCancelError(null);
-                  }}
-                  title="ถอนชื่อนักศึกษาคนนี้ (สำหรับอาจารย์)"
-                >
-                  ถอนชื่อ (อาจารย์)
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className={styles.withdrawBtn}
+                    onClick={() => {
+                      setCancellingReg({ reg, job, shift });
+                      setActiveShiftInfo(null);
+                      setCancelError(null);
+                    }}
+                    title="ถอนชื่อนักศึกษาคนนี้ (สำหรับอาจารย์)"
+                  >
+                    ถอนชื่อ (อาจารย์)
+                  </button>
+                  <label
+                    className={`${styles.attendanceCheckBtn} ${
+                      isAttended ? styles.attendanceCheckBtnActive : ''
+                    } ${isAttendancePending ? styles.attendanceCheckBtnPending : ''}`}
+                    title={
+                      isAttended
+                        ? 'คลิกเพื่อยกเลิกการเช็กชื่อช่วยงาน'
+                        : 'คลิกเพื่อเช็กชื่อนักศึกษาที่มาช่วยงาน'
+                    }
+                  >
+                    <span>เช็กชื่อช่วยงาน</span>
+                    <input
+                      type="checkbox"
+                      checked={isAttended}
+                      disabled={isAttendancePending}
+                      onChange={(e) => handleToggleAttendance(reg, e.target.checked)}
+                    />
+                  </label>
+                </>
               )}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     );
   };

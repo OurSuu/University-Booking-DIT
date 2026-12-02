@@ -167,7 +167,7 @@ function getDbConnectionString(): string {
   ).trim();
 }
 
-const DB_SCHEMA_VERSION = 8;
+const DB_SCHEMA_VERSION = 9;
 
 const globalForDb = globalThis as unknown as {
   _pgPool?: Pool;
@@ -231,12 +231,14 @@ async function ensurePgTables() {
       scholarship_name VARCHAR(150) DEFAULT '',
       transfer_note TEXT DEFAULT '',
       phone VARCHAR(50) DEFAULT '',
+      attended BOOLEAN DEFAULT FALSE,
       registered_date VARCHAR(10) NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 
     ALTER TABLE scholarship_registrations ADD COLUMN IF NOT EXISTS phone VARCHAR(50) DEFAULT '';
     ALTER TABLE scholarship_registrations ADD COLUMN IF NOT EXISTS transfer_note TEXT DEFAULT '';
+    ALTER TABLE scholarship_registrations ADD COLUMN IF NOT EXISTS attended BOOLEAN DEFAULT FALSE;
     ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS job_type VARCHAR(50) DEFAULT 'internal';
     ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS shift_mode VARCHAR(20) DEFAULT 'shifts';
     ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS allow_other_faculty BOOLEAN DEFAULT FALSE;
@@ -643,6 +645,7 @@ export async function getAllJobs(): Promise<JobAnnouncement[]> {
         scholarship_name: r.scholarship_name || '',
         transfer_note: r.transfer_note ? String(r.transfer_note).trim() : '',
         phone: r.phone ? String(r.phone) : '',
+        attended: Boolean(r.attended),
         registered_date: formatDateStr(r.registered_date),
         created_at: r.created_at ? new Date(r.created_at).toISOString() : '',
       };
@@ -709,7 +712,11 @@ export async function getAllJobs(): Promise<JobAnnouncement[]> {
         allowed_majors: parseAllowedMajors(s.allowed_majors),
         registrations: data.registrations
           .filter((r) => r.shift_id === s.id)
-          .sort((a, b) => a.id - b.id),
+          .sort((a, b) => a.id - b.id)
+          .map((r) => ({
+            ...r,
+            attended: Boolean(r.attended),
+          })),
       }));
     return {
       ...j,
@@ -1217,6 +1224,7 @@ export async function registerStudent(
           scholarship_name: row.scholarship_name || '',
           transfer_note: row.transfer_note ? String(row.transfer_note).trim() : '',
           phone: row.phone ? String(row.phone) : '',
+          attended: Boolean(row.attended),
           registered_date: formatDateStr(row.registered_date),
           created_at: row.created_at ? new Date(row.created_at).toISOString() : '',
         },
@@ -1242,6 +1250,7 @@ export async function registerStudent(
     scholarship_name: scholarshipClean,
     transfer_note: transferNoteClean,
     phone: phoneClean,
+    attended: false,
     registered_date: todayStr,
     created_at: new Date().toISOString(),
   };
@@ -1295,6 +1304,56 @@ export async function cancelRegistration(
   const data = readLocalDb();
   data.registrations = data.registrations.filter((r) => r.id !== registrationId);
   writeLocalDb(data);
+}
+
+export async function updateRegistrationAttendance(
+  registrationId: number,
+  attended: boolean,
+  teacherPin?: string
+): Promise<Registration> {
+  const isTeacherOverride = await verifyTeacherPin(teacherPin);
+  if (!isTeacherOverride) {
+    throw new Error('ไม่มีสิทธิ์เข้าถึง (รหัส PIN สำหรับอาจารย์ไม่ถูกต้อง)');
+  }
+
+  if (getDbConnectionString().length > 0) {
+    await ensurePgTables();
+    const pool = getPool();
+    const res = await pool.query(
+      `UPDATE scholarship_registrations
+       SET attended = $1
+       WHERE id = $2
+       RETURNING *`,
+      [Boolean(attended), registrationId]
+    );
+    if (res.rows.length === 0) {
+      throw new Error('ไม่พบข้อมูลการลงทะเบียนนี้');
+    }
+    const row = res.rows[0];
+    return {
+      id: Number(row.id),
+      job_id: Number(row.job_id),
+      shift_id: Number(row.shift_id),
+      student_id: row.student_id,
+      student_name: row.student_name,
+      faculty: row.faculty,
+      scholarship_name: row.scholarship_name || '',
+      transfer_note: row.transfer_note ? String(row.transfer_note).trim() : '',
+      phone: row.phone ? String(row.phone) : '',
+      attended: Boolean(row.attended),
+      registered_date: formatDateStr(row.registered_date),
+      created_at: row.created_at ? new Date(row.created_at).toISOString() : '',
+    };
+  }
+
+  const data = readLocalDb();
+  const target = data.registrations.find((r) => r.id === registrationId);
+  if (!target) {
+    throw new Error('ไม่พบข้อมูลการลงทะเบียนนี้');
+  }
+  target.attended = Boolean(attended);
+  writeLocalDb(data);
+  return { ...target, attended: Boolean(target.attended) };
 }
 
 export async function getHiddenTeacherFilters(): Promise<string[]> {

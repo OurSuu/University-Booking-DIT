@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS scholarship_registrations (
   scholarship_name VARCHAR(150) DEFAULT '',
   transfer_note TEXT DEFAULT '',
   phone VARCHAR(50) DEFAULT '',
+  attended BOOLEAN DEFAULT FALSE,
   registered_date VARCHAR(10) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -72,6 +73,7 @@ CREATE TABLE IF NOT EXISTS dashboard_hidden_teachers (
 -- ============================================================================
 ALTER TABLE scholarship_registrations ADD COLUMN IF NOT EXISTS phone VARCHAR(50) DEFAULT '';
 ALTER TABLE scholarship_registrations ADD COLUMN IF NOT EXISTS transfer_note TEXT DEFAULT '';
+ALTER TABLE scholarship_registrations ADD COLUMN IF NOT EXISTS attended BOOLEAN DEFAULT FALSE;
 ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS job_type VARCHAR(50) DEFAULT 'internal';
 ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS shift_mode VARCHAR(20) DEFAULT 'shifts';
 ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS allow_other_faculty BOOLEAN DEFAULT FALSE;

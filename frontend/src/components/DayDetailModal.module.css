@@ -1297,6 +1297,13 @@
   font-weight: 600;
 }
 
+.participantActions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
 .withdrawBtn {
   padding: 0.28rem 0.65rem;
   border-radius: 6px;
@@ -1313,6 +1320,48 @@
 .withdrawBtn:hover {
   background: var(--danger);
   color: #ffffff;
+}
+
+.attendanceCheckBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.26rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: #f8fafc;
+  color: var(--text-main);
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.attendanceCheckBtn:hover {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.attendanceCheckBtn input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #16a34a;
+  cursor: pointer;
+}
+
+.attendanceCheckBtnActive {
+  border-color: #86efac;
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.attendanceCheckBtnPending {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .lockedCancelBadge {

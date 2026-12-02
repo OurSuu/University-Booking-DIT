@@ -8,6 +8,7 @@ export interface Registration {
   scholarship_name: string;
   transfer_note?: string;
   phone?: string;
+  attended?: boolean;
   registered_date: string; // YYYY-MM-DD (วันที่กดลงทะเบียน สำหรับเช็คถอนชื่อภายในวันเดียวกัน)
   created_at: string;
 }

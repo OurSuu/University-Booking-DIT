@@ -636,6 +636,7 @@ function DashboardInner() {
       scholarshipName: string;
       transferNote: string;
       phone: string;
+      attended: boolean;
       allowKys: boolean;
       jobPolicy: ScholarshipPolicy;
     }[] = [];
@@ -669,6 +670,7 @@ function DashboardInner() {
               scholarshipName: reg.scholarship_name,
               transferNote: reg.transfer_note || '',
               phone: reg.phone || '',
+              attended: Boolean(reg.attended),
               allowKys: job.allow_kys,
               jobPolicy: jPolicy,
             });
@@ -1040,8 +1042,9 @@ function DashboardInner() {
       const phonePart = r.phone ? ` • โทร ${r.phone}` : '';
       const scholPart = r.scholarshipName ? ` [ทุน ${r.scholarshipName}]` : '';
       const transferPart = r.transferNote ? ` [โอนชั่วโมง ${r.transferNote}]` : '';
+      const attendedPart = r.attended ? ' [เช็กชื่อช่วยงานแล้ว]' : '';
       lines.push(
-        `${idx + 1}. ${r.jobDate} | ${r.jobTitle} — ${shiftText}${dutyPart} | ${r.studentId} ${r.studentName} (${r.faculty})${phonePart}${scholPart}${transferPart} | ${r.hours} ชม.`
+        `${idx + 1}. ${r.jobDate} | ${r.jobTitle} — ${shiftText}${dutyPart} | ${r.studentId} ${r.studentName} (${r.faculty})${phonePart}${scholPart}${transferPart}${attendedPart} | ${r.hours} ชม.`
       );
     });
     return lines.join('\n');
@@ -2315,6 +2318,23 @@ function DashboardInner() {
                                       </td>
                                       <td>
                                         <strong>{r.studentName}</strong>
+                                        {r.attended && (
+                                          <span
+                                            style={{
+                                              display: 'inline-block',
+                                              marginLeft: '6px',
+                                              padding: '1px 6px',
+                                              borderRadius: '999px',
+                                              fontSize: '0.7rem',
+                                              fontWeight: 600,
+                                              background: '#dcfce7',
+                                              color: '#15803d',
+                                              border: '1px solid #86efac',
+                                            }}
+                                          >
+                                            เช็กชื่อช่วยงานแล้ว
+                                          </span>
+                                        )}
                                         {r.phone && (
                                           <div style={{ fontSize: '0.78rem', color: '#0369a1', marginTop: '2px' }}>
                                             โทร{' '}
@@ -2356,6 +2376,21 @@ function DashboardInner() {
                                     <span className={styles.folderMobileIdx}>#{i + 1}</span>
                                     <div className={styles.mobileCardBadges}>
                                       <span className={styles.mobileHoursBadge}>{r.hours} ชม.</span>
+                                      {r.attended && (
+                                        <span
+                                          style={{
+                                            padding: '2px 7px',
+                                            borderRadius: '999px',
+                                            fontSize: '0.7rem',
+                                            fontWeight: 600,
+                                            background: '#dcfce7',
+                                            color: '#15803d',
+                                            border: '1px solid #86efac',
+                                          }}
+                                        >
+                                          เช็กชื่อช่วยงานแล้ว
+                                        </span>
+                                      )}
                                       <span
                                         className={`${styles.tableTag} ${
                                           isKysScholarship(r.scholarshipName) ? styles.tagKys : styles.tagOther
