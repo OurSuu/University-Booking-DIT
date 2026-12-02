@@ -945,6 +945,12 @@ export default function Calendar() {
                             {getJobScholarshipPolicy(job) === 'kys_only' && (
                               <div className={styles.chipKysOnly}>เฉพาะ กยศ.</div>
                             )}
+                            {job.require_nst_form && (
+                              <div className={styles.chipNstForm}>นำใบ นศท. มาเซ็น</div>
+                            )}
+                            {job.auto_credit_hours && (
+                              <div className={styles.chipAutoCredit}>อาจารย์ขึ้น ชม. ให้เลย</div>
+                            )}
                           </div>
                         );
                       })}
@@ -1028,6 +1034,16 @@ export default function Calendar() {
                             {getJobScholarshipPolicy(job) === 'kys_only' && (
                               <span className={styles.mobileKysOnlyBadge}>
                                 เฉพาะ กยศ.
+                              </span>
+                            )}
+                            {job.require_nst_form && (
+                              <span className={styles.mobileNstFormBadge}>
+                                นำใบ นศท. มาเซ็น
+                              </span>
+                            )}
+                            {job.auto_credit_hours && (
+                              <span className={styles.mobileAutoCreditBadge}>
+                                อาจารย์ขึ้น ชม. ให้เลย
                               </span>
                             )}
                             <span

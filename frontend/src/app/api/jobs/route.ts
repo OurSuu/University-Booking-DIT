@@ -44,6 +44,8 @@ export async function POST(request: NextRequest) {
       job_type,
       shift_mode,
       allow_other_faculty,
+      require_nst_form,
+      auto_credit_hours,
       shifts,
     } = body;
 
@@ -105,6 +107,8 @@ export async function POST(request: NextRequest) {
       job_type: job_type === 'external' ? 'external' : 'internal',
       shift_mode: shift_mode === 'roles' ? 'roles' : 'shifts',
       allow_other_faculty: Boolean(allow_other_faculty),
+      require_nst_form: Boolean(require_nst_form),
+      auto_credit_hours: Boolean(auto_credit_hours),
       shifts: shiftCheck.shifts,
     });
 

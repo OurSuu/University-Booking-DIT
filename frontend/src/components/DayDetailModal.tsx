@@ -635,6 +635,18 @@ export default function DayDetailModal({
                 </div>
               )}
 
+              {activeShiftInfo.job.require_nst_form && (
+                <div className={styles.nstFormBanner}>
+                  <strong>แจ้งเตือนเอกสาร</strong> กิจกรรมนี้ <u>ต้องนำใบ นศท. มาให้อาจารย์เซ็น</u> ในวันปฏิบัติกิจกรรม
+                </div>
+              )}
+
+              {activeShiftInfo.job.auto_credit_hours && (
+                <div className={styles.autoCreditBanner}>
+                  <strong>การบันทึกชั่วโมง</strong> กิจกรรมนี้ <u>อาจารย์จะขึ้นชั่วโมงให้เลย</u> หลังจบกิจกรรม
+                </div>
+              )}
+
               {liveShiftAllowedMajors.length > 0 && (
                 <div className={styles.majorWarningBanner}>
                   <strong>จำกัดสาขาวิชา</strong>{' '}
@@ -1024,6 +1036,16 @@ export default function DayDetailModal({
                       <strong>โอนชั่วโมงเทอมถัดไป</strong> {transferNote.trim()}
                     </p>
                   )}
+                  {activeShiftInfo.job.require_nst_form && (
+                    <p>
+                      <strong>เอกสาร</strong> ต้องนำใบ นศท. มาให้อาจารย์เซ็น
+                    </p>
+                  )}
+                  {activeShiftInfo.job.auto_credit_hours && (
+                    <p>
+                      <strong>การขึ้นชั่วโมง</strong> อาจารย์ขึ้นชั่วโมงให้เลย
+                    </p>
+                  )}
                 </div>
 
                 <div className={styles.confirmActions}>
@@ -1165,6 +1187,16 @@ export default function DayDetailModal({
                           {job.allow_other_faculty && (
                             <span className={styles.badgeOtherFaculty}>
                               เปิดรับคณะอื่นด้วย
+                            </span>
+                          )}
+                          {job.require_nst_form && (
+                            <span className={styles.badgeNstForm}>
+                              ต้องนำใบ นศท. มาเซ็น
+                            </span>
+                          )}
+                          {job.auto_credit_hours && (
+                            <span className={styles.badgeAutoCredit}>
+                              อาจารย์ขึ้น ชม. ให้เลย
                             </span>
                           )}
                           {(() => {

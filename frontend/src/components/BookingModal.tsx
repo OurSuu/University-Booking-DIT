@@ -62,6 +62,8 @@ export default function BookingModal({
   const [scholarshipPolicy, setScholarshipPolicy] = useState<ScholarshipPolicy>('all');
   const [jobType, setJobType] = useState<'internal' | 'external'>('internal');
   const [allowOtherFaculty, setAllowOtherFaculty] = useState(false);
+  const [requireNstForm, setRequireNstForm] = useState(false);
+  const [autoCreditHours, setAutoCreditHours] = useState(false);
   const [shiftMode, setShiftMode] = useState<'shifts' | 'roles'>('shifts');
   const [shiftGroups, setShiftGroups] = useState<ShiftGroupDraft[]>([
     {
@@ -87,6 +89,8 @@ export default function BookingModal({
       setScholarshipPolicy(getJobScholarshipPolicy(editingJob));
       setJobType(editingJob.job_type === 'external' ? 'external' : 'internal');
       setAllowOtherFaculty(Boolean(editingJob.allow_other_faculty));
+      setRequireNstForm(Boolean(editingJob.require_nst_form));
+      setAutoCreditHours(Boolean(editingJob.auto_credit_hours));
       setShiftMode(editingJob.shift_mode === 'roles' ? 'roles' : 'shifts');
 
       const grouped = groupJobShifts(editingJob.shifts);
@@ -357,6 +361,8 @@ export default function BookingModal({
           job_type: jobType,
           shift_mode: shiftMode,
           allow_other_faculty: allowOtherFaculty,
+          require_nst_form: requireNstForm,
+          auto_credit_hours: autoCreditHours,
           shifts: flattenedShifts,
         }),
       });
@@ -690,6 +696,41 @@ export default function BookingModal({
               />
               <span>กำหนดให้นักศึกษาต้องระบุชื่อทุนตอนลงทะเบียน</span>
             </label>
+          </div>
+
+          {/* การเซ็นเอกสาร / การขึ้นชั่วโมงกิจกรรม */}
+          <div className={styles.sectionBox}>
+            <div>
+              <div className={styles.sectionTitle}>การเซ็นเอกสาร / การขึ้นชั่วโมงกิจกรรม (แจ้งให้นักศึกษาทราบ)</div>
+              <p className={styles.sectionSub}>
+                เลือกติ๊กเงื่อนไขที่ต้องการให้นักศึกษาเห็นก่อนลงทะเบียน (เลือกได้มากกว่า 1 ข้อ หรือไม่เลือกก็ได้)
+              </p>
+            </div>
+            <div className={styles.checkboxGroup}>
+              <label className={styles.checkboxCard}>
+                <input
+                  type="checkbox"
+                  checked={requireNstForm}
+                  onChange={(e) => setRequireNstForm(e.target.checked)}
+                />
+                <div className={styles.checkboxCardBody}>
+                  <span className={styles.checkboxCardTitle}>ต้องนำใบ นศท. มาให้อาจารย์เซ็น</span>
+                  <span className={styles.checkboxCardSub}>แจ้งเตือนให้นักศึกษาเตรียมใบ นศท. มารับลายเซ็นในวันกิจกรรม</span>
+                </div>
+              </label>
+
+              <label className={styles.checkboxCard}>
+                <input
+                  type="checkbox"
+                  checked={autoCreditHours}
+                  onChange={(e) => setAutoCreditHours(e.target.checked)}
+                />
+                <div className={styles.checkboxCardBody}>
+                  <span className={styles.checkboxCardTitle}>อาจารย์ขึ้นชั่วโมงให้เลย</span>
+                  <span className={styles.checkboxCardSub}>แจ้งให้นักศึกษาทราบว่าอาจารย์จะเป็นผู้บันทึก/ขึ้นชั่วโมงกิจกรรมให้</span>
+                </div>
+              </label>
+            </div>
           </div>
 
           {/* โหมดการจัดตาราง: แบ่งตามกะ/ช่วงเวลา vs ไม่แบ่งกะ (เลือกตามหน้าที่) */}

@@ -809,6 +809,28 @@
   width: fit-content;
 }
 
+.chipNstForm {
+  font-size: 0.64rem;
+  color: #c2410c;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.chipAutoCredit {
+  font-size: 0.64rem;
+  color: #4338ca;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+  width: fit-content;
+}
+
 .chipDutyBadge {
   font-size: 0.62rem;
   color: #9a3412;
@@ -1207,6 +1229,8 @@
   .mobileHoursBadge,
   .mobileNoKysBadge,
   .mobileKysOnlyBadge,
+  .mobileNstFormBadge,
+  .mobileAutoCreditBadge,
   .mobileMajorBadge,
   .mobileCapBadgeOk,
   .mobileCapBadgeFull {
@@ -1236,6 +1260,16 @@
   .mobileKysOnlyBadge {
     background: #eff6ff;
     color: #1d4ed8;
+  }
+
+  .mobileNstFormBadge {
+    background: #fff7ed;
+    color: #c2410c;
+  }
+
+  .mobileAutoCreditBadge {
+    background: #eef2ff;
+    color: #4338ca;
   }
 
   .mobileCapBadgeOk {

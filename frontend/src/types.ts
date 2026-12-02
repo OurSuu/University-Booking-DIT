@@ -40,6 +40,8 @@ export interface JobAnnouncement {
   job_type?: 'internal' | 'external'; // 'internal' = ภายในคณะ, 'external' = ภายนอกคณะ
   shift_mode?: 'shifts' | 'roles';  // 'shifts' = แบ่งตามกะ/ช่วงเวลา, 'roles' = ไม่แบ่งกะ (เวลาเดียวทั้งงาน เลือกตามหน้าที่)
   allow_other_faculty?: boolean;    // อนุญาตให้นักศึกษาคณะอื่นลงทะเบียนได้หรือไม่
+  require_nst_form?: boolean;       // แจ้งนักศึกษาให้นำใบ นศท. มาให้อาจารย์เซ็น
+  auto_credit_hours?: boolean;      // แจ้งนักศึกษาว่าอาจารย์จะขึ้นชั่วโมงให้เลย
   created_at: string;
   shifts: JobShift[];
 }
