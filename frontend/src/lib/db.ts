@@ -167,7 +167,7 @@ function getDbConnectionString(): string {
   ).trim();
 }
 
-const DB_SCHEMA_VERSION = 9;
+const DB_SCHEMA_VERSION = 10;
 
 const globalForDb = globalThis as unknown as {
   _pgPool?: Pool;
@@ -206,6 +206,7 @@ async function ensurePgTables() {
       shift_mode VARCHAR(20) DEFAULT 'shifts',
       allow_other_faculty BOOLEAN DEFAULT FALSE,
       require_nst_form BOOLEAN DEFAULT FALSE,
+      require_kys_form BOOLEAN DEFAULT FALSE,
       auto_credit_hours BOOLEAN DEFAULT FALSE,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
@@ -243,6 +244,7 @@ async function ensurePgTables() {
     ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS shift_mode VARCHAR(20) DEFAULT 'shifts';
     ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS allow_other_faculty BOOLEAN DEFAULT FALSE;
     ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS require_nst_form BOOLEAN DEFAULT FALSE;
+    ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS require_kys_form BOOLEAN DEFAULT FALSE;
     ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS auto_credit_hours BOOLEAN DEFAULT FALSE;
     ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS teacher_contact VARCHAR(255) DEFAULT '';
     ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS scholarship_policy VARCHAR(20) DEFAULT '';
@@ -689,6 +691,7 @@ export async function getAllJobs(): Promise<JobAnnouncement[]> {
         shift_mode: (j.shift_mode === 'roles' ? 'roles' : 'shifts') as 'shifts' | 'roles',
         allow_other_faculty: Boolean(j.allow_other_faculty),
         require_nst_form: Boolean(j.require_nst_form),
+        require_kys_form: Boolean(j.require_kys_form),
         auto_credit_hours: Boolean(j.auto_credit_hours),
         created_at: j.created_at ? new Date(j.created_at).toISOString() : '',
         shifts: shiftsByJob.get(Number(j.id)) || [],
@@ -726,6 +729,7 @@ export async function getAllJobs(): Promise<JobAnnouncement[]> {
       shift_mode: (j.shift_mode === 'roles' ? 'roles' : 'shifts') as 'shifts' | 'roles',
       allow_other_faculty: Boolean(j.allow_other_faculty),
       require_nst_form: Boolean(j.require_nst_form),
+      require_kys_form: Boolean(j.require_kys_form),
       auto_credit_hours: Boolean(j.auto_credit_hours),
       shifts: jobShifts,
     };
@@ -751,6 +755,7 @@ export interface CreateJobPayload {
   shift_mode?: 'shifts' | 'roles';
   allow_other_faculty?: boolean;
   require_nst_form?: boolean;
+  require_kys_form?: boolean;
   auto_credit_hours?: boolean;
   shifts: ShiftInput[];
 }
@@ -760,6 +765,7 @@ export async function createJob(payload: CreateJobPayload): Promise<JobAnnouncem
   const shiftMode = payload.shift_mode === 'roles' ? 'roles' : 'shifts';
   const allowOtherFaculty = Boolean(payload.allow_other_faculty);
   const requireNstForm = Boolean(payload.require_nst_form);
+  const requireKysForm = Boolean(payload.require_kys_form);
   const autoCreditHours = Boolean(payload.auto_credit_hours);
   const teacherContact = (payload.teacher_contact || '').trim();
   const scholarshipPolicy = normalizeScholarshipPolicy(payload.scholarship_policy, payload.allow_kys);
@@ -772,8 +778,8 @@ export async function createJob(payload: CreateJobPayload): Promise<JobAnnouncem
       await client.query('BEGIN');
       const jobRes = await client.query(
         `INSERT INTO scholarship_jobs
-          (date, title, description, teacher_name, teacher_contact, location, require_scholarship_name, allow_kys, scholarship_policy, job_type, shift_mode, allow_other_faculty, require_nst_form, auto_credit_hours)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+          (date, title, description, teacher_name, teacher_contact, location, require_scholarship_name, allow_kys, scholarship_policy, job_type, shift_mode, allow_other_faculty, require_nst_form, require_kys_form, auto_credit_hours)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
          RETURNING *`,
         [
           payload.date,
@@ -789,6 +795,7 @@ export async function createJob(payload: CreateJobPayload): Promise<JobAnnouncem
           shiftMode,
           allowOtherFaculty,
           requireNstForm,
+          requireKysForm,
           autoCreditHours,
         ]
       );
@@ -845,6 +852,7 @@ export async function createJob(payload: CreateJobPayload): Promise<JobAnnouncem
     shift_mode: shiftMode,
     allow_other_faculty: allowOtherFaculty,
     require_nst_form: requireNstForm,
+    require_kys_form: requireKysForm,
     auto_credit_hours: autoCreditHours,
     created_at: nowIso,
   });
@@ -879,6 +887,7 @@ export async function updateJob(
   const shiftMode = payload.shift_mode === 'roles' ? 'roles' : 'shifts';
   const allowOtherFaculty = Boolean(payload.allow_other_faculty);
   const requireNstForm = Boolean(payload.require_nst_form);
+  const requireKysForm = Boolean(payload.require_kys_form);
   const autoCreditHours = Boolean(payload.auto_credit_hours);
   const teacherContact = (payload.teacher_contact || '').trim();
   const scholarshipPolicy = normalizeScholarshipPolicy(payload.scholarship_policy, payload.allow_kys);
@@ -893,8 +902,8 @@ export async function updateJob(
       await client.query(
         `UPDATE scholarship_jobs
          SET date = $1, title = $2, description = $3, teacher_name = $4, teacher_contact = $5,
-             location = $6, require_scholarship_name = $7, allow_kys = $8, scholarship_policy = $9, job_type = $10, shift_mode = $11, allow_other_faculty = $12, require_nst_form = $13, auto_credit_hours = $14
-         WHERE id = $15`,
+             location = $6, require_scholarship_name = $7, allow_kys = $8, scholarship_policy = $9, job_type = $10, shift_mode = $11, allow_other_faculty = $12, require_nst_form = $13, require_kys_form = $14, auto_credit_hours = $15
+         WHERE id = $16`,
         [
           payload.date,
           payload.title.trim(),
@@ -909,6 +918,7 @@ export async function updateJob(
           shiftMode,
           allowOtherFaculty,
           requireNstForm,
+          requireKysForm,
           autoCreditHours,
           jobId,
         ]
@@ -995,6 +1005,7 @@ export async function updateJob(
     shift_mode: shiftMode,
     allow_other_faculty: allowOtherFaculty,
     require_nst_form: requireNstForm,
+    require_kys_form: requireKysForm,
     auto_credit_hours: autoCreditHours,
   };
 

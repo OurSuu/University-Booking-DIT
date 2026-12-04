@@ -820,6 +820,17 @@
   width: fit-content;
 }
 
+.chipKysForm {
+  font-size: 0.64rem;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+  width: fit-content;
+}
+
 .chipAutoCredit {
   font-size: 0.64rem;
   color: #4338ca;
@@ -1230,6 +1241,7 @@
   .mobileNoKysBadge,
   .mobileKysOnlyBadge,
   .mobileNstFormBadge,
+  .mobileKysFormBadge,
   .mobileAutoCreditBadge,
   .mobileMajorBadge,
   .mobileCapBadgeOk,
@@ -1265,6 +1277,11 @@
   .mobileNstFormBadge {
     background: #fff7ed;
     color: #c2410c;
+  }
+
+  .mobileKysFormBadge {
+    background: #eff6ff;
+    color: #1d4ed8;
   }
 
   .mobileAutoCreditBadge {

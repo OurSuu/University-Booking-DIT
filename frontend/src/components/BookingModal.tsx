@@ -63,6 +63,7 @@ export default function BookingModal({
   const [jobType, setJobType] = useState<'internal' | 'external'>('internal');
   const [allowOtherFaculty, setAllowOtherFaculty] = useState(false);
   const [requireNstForm, setRequireNstForm] = useState(false);
+  const [requireKysForm, setRequireKysForm] = useState(false);
   const [autoCreditHours, setAutoCreditHours] = useState(false);
   const [shiftMode, setShiftMode] = useState<'shifts' | 'roles'>('shifts');
   const [shiftGroups, setShiftGroups] = useState<ShiftGroupDraft[]>([
@@ -90,6 +91,7 @@ export default function BookingModal({
       setJobType(editingJob.job_type === 'external' ? 'external' : 'internal');
       setAllowOtherFaculty(Boolean(editingJob.allow_other_faculty));
       setRequireNstForm(Boolean(editingJob.require_nst_form));
+      setRequireKysForm(Boolean(editingJob.require_kys_form));
       setAutoCreditHours(Boolean(editingJob.auto_credit_hours));
       setShiftMode(editingJob.shift_mode === 'roles' ? 'roles' : 'shifts');
 
@@ -362,6 +364,7 @@ export default function BookingModal({
           shift_mode: shiftMode,
           allow_other_faculty: allowOtherFaculty,
           require_nst_form: requireNstForm,
+          require_kys_form: requireKysForm,
           auto_credit_hours: autoCreditHours,
           shifts: flattenedShifts,
         }),
@@ -707,28 +710,69 @@ export default function BookingModal({
               </p>
             </div>
             <div className={styles.checkboxGroup}>
-              <label className={styles.checkboxCard}>
+              <label
+                className={`${styles.checkboxCard} ${
+                  requireNstForm ? styles.checkboxCardActiveNst : ''
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={requireNstForm}
                   onChange={(e) => setRequireNstForm(e.target.checked)}
                 />
                 <div className={styles.checkboxCardBody}>
-                  <span className={styles.checkboxCardTitle}>ต้องนำใบ นศท. มาให้อาจารย์เซ็น</span>
-                  <span className={styles.checkboxCardSub}>แจ้งเตือนให้นักศึกษาเตรียมใบ นศท. มารับลายเซ็นในวันกิจกรรม</span>
+                  <span className={styles.checkboxCardTitle}>นำใบ ศนท. มาส่งเซ็น</span>
+                  <span className={styles.checkboxCardSub}>
+                    แจ้งเตือนให้นักศึกษาเตรียมใบ ศนท. มาส่งเซ็นในวันกิจกรรม
+                  </span>
                 </div>
+                <span className={`${styles.checkboxCardPill} ${styles.checkboxCardPillNst}`}>
+                  ใบ ศนท.
+                </span>
               </label>
 
-              <label className={styles.checkboxCard}>
+              <label
+                className={`${styles.checkboxCard} ${
+                  autoCreditHours ? styles.checkboxCardActiveAuto : ''
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={autoCreditHours}
                   onChange={(e) => setAutoCreditHours(e.target.checked)}
                 />
                 <div className={styles.checkboxCardBody}>
-                  <span className={styles.checkboxCardTitle}>อาจารย์ขึ้นชั่วโมงให้เลย</span>
-                  <span className={styles.checkboxCardSub}>แจ้งให้นักศึกษาทราบว่าอาจารย์จะเป็นผู้บันทึก/ขึ้นชั่วโมงกิจกรรมให้</span>
+                  <span className={styles.checkboxCardTitle}>ผู้จัดรวบรวมขึ้นชั่วโมงให้</span>
+                  <span className={styles.checkboxCardSub}>
+                    แจ้งให้นักศึกษาทราบว่าผู้จัดจะรวบรวมและบันทึก/ขึ้นชั่วโมงกิจกรรมให้
+                  </span>
                 </div>
+                <span className={`${styles.checkboxCardPill} ${styles.checkboxCardPillAuto}`}>
+                  ขึ้น ชม. ให้
+                </span>
+              </label>
+
+              <label
+                className={`${styles.checkboxCard} ${
+                  requireKysForm ? styles.checkboxCardActiveKys : ''
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={requireKysForm}
+                  onChange={(e) => setRequireKysForm(e.target.checked)}
+                />
+                <div className={styles.checkboxCardBody}>
+                  <span className={styles.checkboxCardTitle}>
+                    นักศึกษาทุน กยศ. ต้องนำเอกสารทุนมาส่งเซ็นด้วย
+                  </span>
+                  <span className={styles.checkboxCardSub}>
+                    แจ้งเตือนให้นักศึกษาทุน กยศ. เตรียมเอกสารทุนมาส่งเซ็นด้วย
+                  </span>
+                </div>
+                <span className={`${styles.checkboxCardPill} ${styles.checkboxCardPillKys}`}>
+                  เอกสาร กยศ.
+                </span>
               </label>
             </div>
           </div>

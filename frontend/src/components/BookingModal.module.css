@@ -232,58 +232,140 @@
 }
 
 .checkboxGroup {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
 }
 
 .checkboxCard {
   display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.7rem 0.85rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.95rem;
   border-radius: 10px;
   border: 1.5px solid var(--border-color);
   background: #ffffff;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .checkboxCard:hover {
-  border-color: var(--primary-border);
-  background: #fffafa;
+  border-color: var(--border-strong);
+  background: #f8fafc;
+}
+
+.checkboxCardActiveNst {
+  border-color: #fb923c;
+  background: #fff7ed;
+}
+
+.checkboxCardActiveNst:hover {
+  border-color: #f97316;
+  background: #fff7ed;
+}
+
+.checkboxCardActiveKys {
+  border-color: #60a5fa;
+  background: #eff6ff;
+}
+
+.checkboxCardActiveKys:hover {
+  border-color: #3b82f6;
+  background: #eff6ff;
+}
+
+.checkboxCardActiveAuto {
+  border-color: #818cf8;
+  background: #eef2ff;
+}
+
+.checkboxCardActiveAuto:hover {
+  border-color: #6366f1;
+  background: #eef2ff;
 }
 
 .checkboxCard input {
-  width: 17px;
-  height: 17px;
-  margin-top: 2px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.checkboxCardActiveNst input {
+  accent-color: #ea580c;
+}
+
+.checkboxCardActiveKys input {
+  accent-color: #2563eb;
+}
+
+.checkboxCardActiveAuto input {
+  accent-color: #4f46e5;
 }
 
 .checkboxCardBody {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.12rem;
 }
 
 .checkboxCardTitle {
   font-family: var(--font-heading);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-main);
-}
-
-.checkboxCardSub {
-  font-size: 0.76rem;
-  color: var(--text-secondary);
   line-height: 1.35;
 }
 
-@media (max-width: 640px) {
-  .checkboxGroup {
-    grid-template-columns: 1fr;
+.checkboxCardSub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.checkboxCardPill {
+  flex-shrink: 0;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.checkboxCardPillNst {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fdba74;
+}
+
+.checkboxCardPillKys {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #93c5fd;
+}
+
+.checkboxCardPillAuto {
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+}
+
+@media (max-width: 680px) {
+  .checkboxCard {
+    align-items: flex-start;
+    padding: 0.7rem 0.8rem;
+  }
+
+  .checkboxCard input {
+    margin-top: 2px;
+  }
+
+  .checkboxCardPill {
+    display: none;
   }
 }
 

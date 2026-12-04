@@ -300,6 +300,16 @@
   line-height: 1.45;
 }
 
+.kysFormBanner {
+  padding: 0.7rem 0.95rem;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  border-radius: 10px;
+  color: #1e40af;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
 .autoCreditBanner {
   padding: 0.7rem 0.95rem;
   background: #eef2ff;
@@ -822,6 +832,17 @@
   background: #fff7ed;
   color: #c2410c;
   border: 1px solid #fdba74;
+}
+
+.badgeKysForm {
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #93c5fd;
 }
 
 .badgeAutoCredit {

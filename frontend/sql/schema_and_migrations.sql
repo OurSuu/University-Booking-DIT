@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS scholarship_jobs (
   shift_mode VARCHAR(20) DEFAULT 'shifts',
   allow_other_faculty BOOLEAN DEFAULT FALSE,
   require_nst_form BOOLEAN DEFAULT FALSE,
+  require_kys_form BOOLEAN DEFAULT FALSE,
   auto_credit_hours BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -78,6 +79,7 @@ ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS job_type VARCHAR(50) DEFAU
 ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS shift_mode VARCHAR(20) DEFAULT 'shifts';
 ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS allow_other_faculty BOOLEAN DEFAULT FALSE;
 ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS require_nst_form BOOLEAN DEFAULT FALSE;
+ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS require_kys_form BOOLEAN DEFAULT FALSE;
 ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS auto_credit_hours BOOLEAN DEFAULT FALSE;
 ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS teacher_contact VARCHAR(255) DEFAULT '';
 ALTER TABLE scholarship_jobs ADD COLUMN IF NOT EXISTS scholarship_policy VARCHAR(20) DEFAULT '';

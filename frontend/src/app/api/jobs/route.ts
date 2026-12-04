@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
       shift_mode,
       allow_other_faculty,
       require_nst_form,
+      require_kys_form,
       auto_credit_hours,
       shifts,
     } = body;
@@ -108,6 +109,7 @@ export async function POST(request: NextRequest) {
       shift_mode: shift_mode === 'roles' ? 'roles' : 'shifts',
       allow_other_faculty: Boolean(allow_other_faculty),
       require_nst_form: Boolean(require_nst_form),
+      require_kys_form: Boolean(require_kys_form),
       auto_credit_hours: Boolean(auto_credit_hours),
       shifts: shiftCheck.shifts,
     });

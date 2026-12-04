@@ -716,13 +716,19 @@ export default function DayDetailModal({
 
               {activeShiftInfo.job.require_nst_form && (
                 <div className={styles.nstFormBanner}>
-                  <strong>แจ้งเตือนเอกสาร</strong> กิจกรรมนี้ <u>ต้องนำใบ นศท. มาให้อาจารย์เซ็น</u> ในวันปฏิบัติกิจกรรม
+                  <strong>แจ้งเตือนเอกสาร</strong> กิจกรรมนี้ <u>ต้องนำใบ ศนท. มาส่งเซ็น</u> ในวันปฏิบัติกิจกรรม
                 </div>
               )}
 
               {activeShiftInfo.job.auto_credit_hours && (
                 <div className={styles.autoCreditBanner}>
-                  <strong>การบันทึกชั่วโมง</strong> กิจกรรมนี้ <u>อาจารย์จะขึ้นชั่วโมงให้เลย</u> หลังจบกิจกรรม
+                  <strong>การบันทึกชั่วโมง</strong> กิจกรรมนี้ <u>ผู้จัดจะรวบรวมขึ้นชั่วโมงให้</u> หลังจบกิจกรรม
+                </div>
+              )}
+
+              {activeShiftInfo.job.require_kys_form && (
+                <div className={styles.kysFormBanner}>
+                  <strong>แจ้งเตือนทุน กยศ.</strong> นักศึกษาทุน กยศ. <u>ต้องนำเอกสารทุนมาส่งเซ็นด้วย</u>
                 </div>
               )}
 
@@ -1117,12 +1123,17 @@ export default function DayDetailModal({
                   )}
                   {activeShiftInfo.job.require_nst_form && (
                     <p>
-                      <strong>เอกสาร</strong> ต้องนำใบ นศท. มาให้อาจารย์เซ็น
+                      <strong>เอกสาร</strong> นำใบ ศนท. มาส่งเซ็น
                     </p>
                   )}
                   {activeShiftInfo.job.auto_credit_hours && (
                     <p>
-                      <strong>การขึ้นชั่วโมง</strong> อาจารย์ขึ้นชั่วโมงให้เลย
+                      <strong>การขึ้นชั่วโมง</strong> ผู้จัดรวบรวมขึ้นชั่วโมงให้
+                    </p>
+                  )}
+                  {activeShiftInfo.job.require_kys_form && (
+                    <p>
+                      <strong>เอกสารทุน กยศ.</strong> นักศึกษาทุน กยศ. ต้องนำเอกสารทุนมาส่งเซ็นด้วย
                     </p>
                   )}
                 </div>
@@ -1270,12 +1281,17 @@ export default function DayDetailModal({
                           )}
                           {job.require_nst_form && (
                             <span className={styles.badgeNstForm}>
-                              ต้องนำใบ นศท. มาเซ็น
+                              นำใบ ศนท. มาส่งเซ็น
                             </span>
                           )}
                           {job.auto_credit_hours && (
                             <span className={styles.badgeAutoCredit}>
-                              อาจารย์ขึ้น ชม. ให้เลย
+                              ผู้จัดรวบรวมขึ้นชั่วโมงให้
+                            </span>
+                          )}
+                          {job.require_kys_form && (
+                            <span className={styles.badgeKysForm}>
+                              นักศึกษาทุน กยศ. ต้องนำเอกสารทุนมาส่งเซ็นด้วย
                             </span>
                           )}
                           {(() => {

@@ -946,10 +946,23 @@ export default function Calendar() {
                               <div className={styles.chipKysOnly}>เฉพาะ กยศ.</div>
                             )}
                             {job.require_nst_form && (
-                              <div className={styles.chipNstForm}>นำใบ นศท. มาเซ็น</div>
+                              <div className={styles.chipNstForm}>นำใบ ศนท. มาส่งเซ็น</div>
                             )}
                             {job.auto_credit_hours && (
-                              <div className={styles.chipAutoCredit}>อาจารย์ขึ้น ชม. ให้เลย</div>
+                              <div
+                                className={styles.chipAutoCredit}
+                                title="ผู้จัดรวบรวมขึ้นชั่วโมงให้"
+                              >
+                                ผู้จัดรวบรวมขึ้น ชม. ให้
+                              </div>
+                            )}
+                            {job.require_kys_form && (
+                              <div
+                                className={styles.chipKysForm}
+                                title="นักศึกษาทุน กยศ. ต้องนำเอกสารทุนมาส่งเซ็นด้วย"
+                              >
+                                กยศ. นำเอกสารมาส่งเซ็น
+                              </div>
                             )}
                           </div>
                         );
@@ -1038,12 +1051,17 @@ export default function Calendar() {
                             )}
                             {job.require_nst_form && (
                               <span className={styles.mobileNstFormBadge}>
-                                นำใบ นศท. มาเซ็น
+                                นำใบ ศนท. มาส่งเซ็น
                               </span>
                             )}
                             {job.auto_credit_hours && (
                               <span className={styles.mobileAutoCreditBadge}>
-                                อาจารย์ขึ้น ชม. ให้เลย
+                                ผู้จัดรวบรวมขึ้น ชม. ให้
+                              </span>
+                            )}
+                            {job.require_kys_form && (
+                              <span className={styles.mobileKysFormBadge}>
+                                กยศ. นำเอกสารมาส่งเซ็น
                               </span>
                             )}
                             <span
